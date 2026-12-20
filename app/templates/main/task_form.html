@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_field.html" import field %}
+{% block title %}New task{% endblock %}
+{% block content %}
+  <h1>New task</h1>
+  <form method="post" class="card form" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.title) }}
+    {{ field(form.priority) }}
+    {{ field(form.due_date) }}
+    <button type="submit">Create task</button>
+    <a href="{{ url_for('main.tasks') }}">Cancel</a>
+  </form>
+{% endblock %}

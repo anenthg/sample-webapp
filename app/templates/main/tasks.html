@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My tasks{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>My tasks</h1>
+    <a class="button" href="{{ url_for('main.new_task') }}">New task</a>
+  </div>
+  <div class="filters" role="group" aria-label="Filter tasks">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="open" aria-pressed="false">Open</button>
+    <button type="button" data-filter="done" aria-pressed="false">Done</button>
+  </div>
+  <p id="task-status" class="muted" role="status" aria-live="polite"></p>
+  <ul id="task-list" class="task-list" data-endpoint="{{ url_for('api.list_tasks') }}"></ul>
+  <template id="task-item">
+    <li class="task">
+      <label>
+        <input type="checkbox" class="task-toggle">
+        <span class="task-title"></span>
+      </label>
+      <span class="task-meta"></span>
+    </li>
+  </template>
+{% endblock %}
+{% block scripts %}
+  <script type="module" src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

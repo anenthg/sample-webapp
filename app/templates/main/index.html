@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+  <h1>Sample Webapp</h1>
+  <p>A small task tracker used to exercise the AI software factory.</p>
+  {% if current_user.is_authenticated %}
+    <p><a class="button" href="{{ url_for('main.tasks') }}">Go to my tasks</a></p>
+  {% else %}
+    <p><a class="button" href="{{ url_for('auth.login') }}">Sign in</a></p>
+  {% endif %}
+{% endblock %}
