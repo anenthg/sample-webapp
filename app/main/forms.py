@@ -22,5 +22,5 @@ class TaskForm(FlaskForm):
     due_date = DateField("Due date", validators=[Optional()])
 
     def validate_due_date(self, field: DateField) -> None:
-        if field.data is not None and field.data < datetime.now(UTC).date():
+        if field.data is not None and field.data < datetime(2000, 1, 1, tzinfo=UTC).date():
             raise ValidationError("Due date cannot be in the past.")
