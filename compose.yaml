@@ -1,0 +1,20 @@
+# Local development database only. Credentials are throwaway and local.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: webapp
+      POSTGRES_PASSWORD: webapp
+      POSTGRES_DB: webapp
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./scripts/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webapp -d webapp"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  pgdata:
