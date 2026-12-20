@@ -34,7 +34,6 @@ class BaseConfig:
 
     # Request hardening.
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024  # 1 MiB
-    TRUSTED_HOSTS: list[str] | None = ["127.0.0.1", "localhost"]
 
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600
@@ -44,6 +43,7 @@ class BaseConfig:
     def __init__(self) -> None:
         self.SECRET_KEY = _require_env("SECRET_KEY")
         self.SQLALCHEMY_DATABASE_URI = _require_env("DATABASE_URL")
+        self.TRUSTED_HOSTS: list[str] = ["127.0.0.1", "localhost"]
 
 
 class DevelopmentConfig(BaseConfig):
@@ -58,6 +58,7 @@ class TestingConfig(BaseConfig):
     def __init__(self) -> None:
         self.SECRET_KEY = _require_env("SECRET_KEY")
         self.SQLALCHEMY_DATABASE_URI = _require_env("TEST_DATABASE_URL")
+        self.TRUSTED_HOSTS: list[str] = ["127.0.0.1", "localhost"]
 
 
 class ProductionConfig(BaseConfig):

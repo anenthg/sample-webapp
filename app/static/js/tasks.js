@@ -42,7 +42,8 @@ async function loadTasks() {
     /** @type {{ tasks: Task[] }} */
     const data = await requestJson(url);
     list.replaceChildren(...data.tasks.map(renderTask));
-    statusEl.textContent = data.tasks.length === 0 ? "No tasks here yet." : `${data.tasks.length} task(s)`;
+    statusEl.textContent =
+      data.tasks.length === 0 ? "No tasks here yet." : `${data.tasks.length} task(s)`;
   } catch (err) {
     statusEl.textContent = err instanceof Error ? err.message : "Could not load tasks.";
   } finally {

@@ -1,6 +1,6 @@
 """Phase 1 smoke tests. The full gate suite (security tests, coverage, e2e) arrives in Phase 2."""
 
-from datetime import date, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def test_healthz_is_public(client):
@@ -36,7 +36,7 @@ def test_login_ignores_offsite_next(client):
 
 
 def test_form_validation_errors(logged_in):
-    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    yesterday = (datetime.now(UTC).date() - timedelta(days=1)).isoformat()
     resp = logged_in.post(
         "/tasks/new", data={"title": "  ", "priority": "urgent", "due_date": yesterday}
     )

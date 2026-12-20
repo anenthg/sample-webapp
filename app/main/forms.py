@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, datetime
 
 from flask_wtf import FlaskForm
 from wtforms import DateField, SelectField, StringField, ValidationError
@@ -22,5 +22,5 @@ class TaskForm(FlaskForm):
     due_date = DateField("Due date", validators=[Optional()])
 
     def validate_due_date(self, field: DateField) -> None:
-        if field.data is not None and field.data < date.today():
+        if field.data is not None and field.data < datetime.now(UTC).date():
             raise ValidationError("Due date cannot be in the past.")

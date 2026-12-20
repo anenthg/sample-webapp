@@ -6,16 +6,16 @@ The password comes from SEED_PASSWORD (local/CI only; never a real credential).
 
 import os
 import sys
-from datetime import date, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import delete, select  # noqa: E402
+from sqlalchemy import delete, select
 
-from app import create_app  # noqa: E402
-from app.extensions import db  # noqa: E402
-from app.models import Priority, Task, User  # noqa: E402
+from app import create_app
+from app.extensions import db
+from app.models import Priority, Task, User
 
 SEED_EMAIL = "demo@example.com"
 
@@ -46,7 +46,7 @@ def seed(config_name: str | None = None) -> User:
     db.session.flush()
 
     db.session.execute(delete(Task).where(Task.owner_id == user.id))
-    today = date.today()
+    today = datetime.now(UTC).date()
     for title, priority, due_in, done in SAMPLE_TASKS:
         db.session.add(
             Task(
