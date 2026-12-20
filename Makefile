@@ -75,8 +75,10 @@ gate-sast:       ## 5. Bandit + Semgrep (free registry rules, metrics off)
 	uv run semgrep scan $(SEMGREP_CONFIGS) --metrics=off --error --quiet app scripts
 
 gate-audit:      ## 6. Dependency audit: runtime Python deps + npm dev deps
-	uv export --no-dev --frozen --no-emit-project --format requirements-txt \
-		| uv run pip-audit --strict --disable-pip -r /dev/stdin
+	@mkdir -p build
+	uv export --no-dev --frozen --no-emit-project --no-header --format requirements-txt \
+		-o build/requirements-runtime.txt
+	uv run pip-audit --strict --disable-pip -r build/requirements-runtime.txt
 	npm audit --audit-level=low
 
 gate-web:        ## 7. Biome (JS) + html-validate on rendered pages
