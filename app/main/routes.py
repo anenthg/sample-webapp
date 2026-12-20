@@ -35,3 +35,8 @@ def new_task():  # type: ignore[no-untyped-def]
         return redirect(url_for("main.tasks"))
     status = 422 if form.errors else 200
     return render_template("main/task_form.html", form=form), status
+
+
+@bp.get("/tasks/export")
+def export_tasks():  # type: ignore[no-untyped-def]
+    return render_template("main/tasks.html")
