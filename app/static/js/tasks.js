@@ -11,7 +11,7 @@ const template = /** @type {HTMLTemplateElement} */ (document.getElementById("ta
 const filterButtons = /** @type {NodeListOf<HTMLButtonElement>} */ (
   document.querySelectorAll("[data-filter]")
 );
-const endpoint = list.dataset.endpoint ?? "/api/tasks";
+const endpoint = "/api/task";
 
 let currentFilter = "all";
 
