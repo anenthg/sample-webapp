@@ -37,3 +37,60 @@ What is installed, which version, and why. Updated every phase.
 - **Secure cookies even locally.** Verified in Chrome that `Secure` session cookies work over
   `http://127.0.0.1` (it is a secure context), so no dev override was needed.
 - **Two models.** `User` (required by login) + `Task` (the domain model).
+
+## Phase 2 (2026-12-20): deterministic gates
+
+### Supply-chain cooldown
+- `[tool.uv] exclude-newer = "7 days"` in `pyproject.toml`: uv ignores releases newer than 7 days.
+- `.npmrc`: `min-release-age=7` (supported by npm 11.17; documented in npm's config docs) plus
+  `save-exact=true`.
+- Gate tool versions below are the newest releases that were at least 7 days old on 2026-12-20.
+- GitHub Actions are pinned to full commit SHAs of releases at least 7 days old.
+
+### Python gate tools (dev dependency group)
+| Tool | Version | Gate |
+|---|---|---|
+| ruff | 0.17.7 | 1: lint + format |
+| ty | 1.4.0 | 2: type check |
+| pytest-cov | 7.1.0 | 3: coverage floor (80%, set in Makefile) |
+| bandit | 1.9.4 | 5 |
+| semgrep | 1.189.0 | 5: registry rulesets p/python, p/flask, p/javascript; `--metrics=off` |
+| pip-audit | 2.10.1 | 6: audits *runtime* deps only (`uv export --no-dev`) |
+
+### Node dev tools (`package.json`, dev only)
+| Tool | Version | Gate |
+|---|---|---|
+| @biomejs/biome | 2.6.11 | 7: JS lint + format |
+| html-validate | 11.29.0 | 7: validates rendered pages from `scripts/render_pages.py` |
+| @playwright/test | 1.66.0 | 8: e2e (Chromium headless shell in `~/Library/Caches/ms-playwright`) |
+| @axe-core/playwright | 4.14.1 | 8: accessibility assertions on key pages |
+
+### GitHub Actions (SHA-pinned)
+| Action | Tag | SHA |
+|---|---|---|
+| actions/checkout | v7.0.1 | 3d3c42e5aac5ba805825da76410c181273ba90b1 |
+| astral-sh/setup-uv | v10.4.2 | 36300bab3f61b84e19f32b6bd26b7897f3c7e951 |
+| actions/setup-node | v7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce |
+| actions/upload-artifact | v7.0.2 | cf430e030ddbb5b0abf93d22962f4752f3646cd9 |
+
+### Decisions
+- **ty over Pyrefly.** Both passed the codebase (Pyrefly 1.5.3: 0 errors). ty is from the same
+  vendor as uv and Ruff, keeps its config in `pyproject.toml`, and caught a planted model type
+  error. Flask-SQLAlchemy's dynamic `db.Model` needs a `TYPE_CHECKING` alias to the static
+  `DeclarativeBase` in `app/models.py`.
+- **Biome over ESLint.** One pinned binary for lint and format, no plugin tree to audit.
+- **Security tests are inventory-driven.** `tests/security/test_route_auth.py` walks
+  `app.url_map`, so any route an agent adds is checked automatically. The public allowlist lives
+  in `tests/security/conftest.py` (code-owned).
+- **E2E uses the production config** under gunicorn on 127.0.0.1:5001, with its own database
+  (`webapp_e2e`), throwaway `SECRET_KEY`/`SEED_PASSWORD` per run, and video, traces and
+  screenshots for every test. The shared fixture fails any test with a console error, CSP
+  violation, page error, 5xx, or failed script/stylesheet/image load.
+- **Anti-gaming (gate 9)** also blocks new `conftest.py` files, new files in `tests/security/`,
+  `pragma: no cover`, `# nosec` and `nosemgrep`. New test files elsewhere under `tests/` are
+  allowed (TDD needs them). Override needs the `gate-override` label, honoured only when the
+  label event's actor is in `OVERRIDE_ACTORS` (so a bot cannot self-approve).
+- **CI runs every gate even after a failure** (`if: !cancelled()`), so one run reports all
+  problems. Locally, `make check` stops at the first failure.
+- **Deferred:** mutation testing (mutmut) as a nightly job; Lighthouse CI; `tsc --checkJs`
+  over the JSDoc types.

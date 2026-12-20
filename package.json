@@ -1,0 +1,20 @@
+{
+  "name": "sample-webapp-devtools",
+  "private": true,
+  "description": "Dev tooling only (lint, HTML validation, Playwright). The app itself has no JS build.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint:js": "biome ci app/static/js tests/e2e",
+    "lint:html": "html-validate build/html",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
+    "html-validate": "11.29.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "extends": ["html-validate:recommended", "html-validate:a11y"],
+  "rules": {
+    "doctype-style": "off",
+    "no-trailing-whitespace": "off",
+    "no-inline-style": "error",
+    "require-sri": "off"
+  }
+}

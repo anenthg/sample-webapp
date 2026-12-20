@@ -1,5 +1,6 @@
 import enum
 from datetime import UTC, date, datetime
+from typing import TYPE_CHECKING
 
 from flask_login import UserMixin
 from sqlalchemy import Date, DateTime, Enum, ForeignKey, String
@@ -8,12 +9,18 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
 
+if TYPE_CHECKING:
+    # Flask-SQLAlchemy builds db.Model dynamically; give type checkers the static base.
+    from app.extensions import Base as Model
+else:
+    Model = db.Model
+
 
 def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-class User(UserMixin, db.Model):
+class User(UserMixin, Model):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -36,7 +43,7 @@ class Priority(enum.StrEnum):
     HIGH = "high"
 
 
-class Task(db.Model):
+class Task(Model):
     __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(primary_key=True)

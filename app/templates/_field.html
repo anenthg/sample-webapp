@@ -1,11 +1,12 @@
-{% macro field(f, autocomplete=None) %}
+{% macro field(f) %}
+  {% set attrs = kwargs %}
   <div class="field{% if f.errors %} has-error{% endif %}">
     {{ f.label }}
     {% if f.errors %}
-      {{ f(aria_invalid="true", aria_describedby=f.id ~ "-error", autocomplete=autocomplete) }}
+      {{ f(aria_invalid="true", aria_describedby=f.id ~ "-error", **attrs) }}
       <p class="field-error" id="{{ f.id }}-error">{{ f.errors | join(" ") }}</p>
     {% else %}
-      {{ f(autocomplete=autocomplete) }}
+      {{ f(**attrs) }}
     {% endif %}
   </div>
 {% endmacro %}
